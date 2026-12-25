@@ -1,4 +1,3 @@
-
 name: Build Hesabdar Mahan APK
 
 on:
@@ -24,22 +23,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      -      - name: Setup Android
+      - name: Setup Android
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
-        
+
+      - name: Accept Android Licenses
+        run: yes | sdkmanager --licenses || true
 
       - name: Install Android SDK
-        shell: bash
-        run: |
-          SDKMANAGER=$(find "$ANDROID_HOME" -name sdkmanager -type f | head -n 1)
-          if [ -z "$SDKMANAGER" ]; then
-            echo "sdkmanager not found"
-            exit 1
-          fi
-          yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -51,13 +44,12 @@ jobs:
           mkdir extracted
           ZIP=$(find . -maxdepth 2 -type f -iname "*.zip" | head -n 1)
           if [ -z "$ZIP" ]; then
-            echo "ZIP not found"
+            echo "ZIP project not found"
             exit 1
           fi
           unzip -q "$ZIP" -d extracted
 
       - name: Build APK
-        shell: bash
         run: |
           SETTINGS=$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
           if [ -z "$SETTINGS" ]; then
